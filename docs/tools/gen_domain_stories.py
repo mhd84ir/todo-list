@@ -75,9 +75,10 @@ def section():
             else:
                 out.append(f"\\subsubsection{{داستان کاربری {fa(story['num'])} \\ndsh\\ {story['title']}}}")
                 out.append(f"\\noindent\\textbf{{داستان:}} {story['statement']}\\par")
-            out.append("\\begin{itemize}")
-            out += [f"\\item {c}" for c in story["criteria"]]
-            out.append("\\end{itemize}")
+            if story["criteria"]:
+                out.append("\\begin{itemize}")
+                out += [f"\\item {c}" for c in story["criteria"]]
+                out.append("\\end{itemize}")
             for variant in story["variants"]:
                 caption = variant["title"] if "id" in story else f"داستان دامنه‌ی {fa(story['num'])} \\ndsh\\ {variant['title']}"
                 out.append("\\umlfig[%s]{ds_%s_%s}{%s}" % (variant.get("scale", "1"), sid(story), variant["key"], caption))
