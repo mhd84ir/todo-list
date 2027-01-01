@@ -1,46 +1,30 @@
 package todo.service;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import todo.model.PasswordHash;
+import java.util.Optional;
 import todo.model.User;
 
-/** Registration and login. Users are kept in memory. */
-public class AccountService {
+/** Stories 1 to 3: registration, login and logout. */
+public interface AccountService {
 
-    private static final int MIN_PASSWORD_LENGTH = 8;
+    /**
+     * Story 1. The username is trimmed and must then be non-empty and unused; the password is required and needs
+     * at least 8 characters and is stored only as a hash. Registering does not log in.
+     *
+     * @throws ValidationException when the username or the password is invalid
+     * @throws ConflictException when the username is taken
+     */
+    User register(String username, String password);
 
-    private final Map<String, User> users = new LinkedHashMap<>();
+    /**
+     * Story 2. Starts a session only when username (trimmed) and password are both right.
+     *
+     * @throws AuthenticationException otherwise; the user stays a guest
+     */
+    User login(String username, String password);
 
-    /** Registers a new user. The username is trimmed and must be unique; the password needs 8 characters. */
-    public User register(String rawUsername, String rawPassword) {
-        String username = rawUsername == null ? "" : rawUsername.trim();
-        String password = rawPassword == null ? "" : rawPassword;
-        if (username.isEmpty()) {
-            throw new ServiceException("نام کاربری الزامی است");
-        }
-        if (password.isEmpty()) {
-            throw new ServiceException("رمز عبور الزامی است");
-        }
-        if (password.length() < MIN_PASSWORD_LENGTH) {
-            throw new ServiceException("رمز عبور باید دست‌کم ۸ نویسه باشد");
-        }
-        if (users.containsKey(username)) {
-            throw new ServiceException("این نام کاربری قبلاً ثبت شده است");
-        }
-        User user = new User(username, PasswordHash.of(password));
-        users.put(username, user);
-        return user;
-    }
+    /** Story 3. Ends the session; it has no effect for a guest. */
+    void logout();
 
-    /** Returns the user when username and password are both right, otherwise rejects without saying which was wrong. */
-    public User login(String rawUsername, String rawPassword) {
-        String username = rawUsername == null ? "" : rawUsername.trim();
-        String password = rawPassword == null ? "" : rawPassword;
-        User user = users.get(username);
-        if (user == null || !user.passwordMatches(password)) {
-            throw new ServiceException("نام کاربری یا رمز عبور نادرست است");
-        }
-        return user;
-    }
+    /** The logged-in user, or empty for a guest. */
+    Optional<User> currentUser();
 }
