@@ -25,6 +25,10 @@ def fa(n):
     return str(n).translate(FA_DIGITS)
 
 
+def sid(story):
+    return story.get("id", str(story["num"]))
+
+
 def check(story, variant):
     keys = {n[0] for n in variant["nodes"]}
     if len(keys) != len(variant["nodes"]):
@@ -65,14 +69,18 @@ def section():
     for part, stories in groups.items():
         out.append(f"\\subsection{{{part}}}")
         for story in stories:
-            out.append(f"\\subsubsection{{داستان کاربری {fa(story['num'])} \\ndsh\\ {story['title']}}}")
-            out.append(f"\\noindent\\textbf{{داستان:}} {story['statement']}\\par")
+            if "id" in story:
+                out.append(f"\\subsubsection{{{story['title']}}}")
+                out.append(f"{story['statement']}\\par")
+            else:
+                out.append(f"\\subsubsection{{داستان کاربری {fa(story['num'])} \\ndsh\\ {story['title']}}}")
+                out.append(f"\\noindent\\textbf{{داستان:}} {story['statement']}\\par")
             out.append("\\begin{itemize}")
             out += [f"\\item {c}" for c in story["criteria"]]
             out.append("\\end{itemize}")
             for variant in story["variants"]:
-                out.append("\\umlfig[%s]{ds_%d_%s}{داستان دامنه‌ی %s \\ndsh\\ %s}" % (
-                    variant.get("scale", "1"), story["num"], variant["key"], fa(story["num"]), variant["title"]))
+                caption = variant["title"] if "id" in story else f"داستان دامنه‌ی {fa(story['num'])} \\ndsh\\ {variant['title']}"
+                out.append("\\umlfig[%s]{ds_%s_%s}{%s}" % (variant.get("scale", "1"), sid(story), variant["key"], caption))
     return "\n".join(out) + "\n"
 
 
@@ -85,7 +93,7 @@ def main():
             raise SystemExit(f"story {story['num']}: the first variant must be the main path")
         for variant in story["variants"]:
             check(story, variant)
-            (DIAGRAMS / f"ds_{story['num']}_{variant['key']}.tex").write_text(diagram(story, variant), encoding="utf-8")
+            (DIAGRAMS / f"ds_{sid(story)}_{variant['key']}.tex").write_text(diagram(story, variant), encoding="utf-8")
             count += 1
     (GENERATED / "domain_stories.tex").write_text(section(), encoding="utf-8")
     print(f"{len(STORIES)} stories, {count} diagrams")
