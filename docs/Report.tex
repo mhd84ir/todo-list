@@ -1,0 +1,20 @@
+% !TEX program = xelatex
+%==============================================================================
+%  Report of the individual practical midterm: To Do List (design, implementation and redesign).
+%  Build (from docs/, see README.md for the generators):  xelatex Report.tex  (twice, for the table of contents)
+%==============================================================================
+\documentclass[12pt,a4paper]{article}
+\input{preamble}
+
+\begin{document}
+\setcounter{tocdepth}{2}
+\input{sections/cover}
+\input{sections/intro}
+
+\section{داستان‌های دامنه}
+برای هر داستان کاربری یک داستان دامنه با مسیر اصلی و، جداگانه، یک نمودار برای هر مسیر جایگزین رسم شده است.
+بازیگران (آدم یا سامانه)، اشیای کاری و فعالیت‌های شماره‌دار مطابق نمادگذاری \en{Domain Storytelling} هستند.
+\input{generated/domain_stories}
+\input{sections/domain_model}
+
+\end{document}

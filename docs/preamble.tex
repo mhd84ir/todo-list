@@ -72,6 +72,8 @@
 \titleformat{\subsection}[block]{\titlefont\bfseries\large\color{cNavy}}{\thesubsection}{0.5em}{}
 \titleformat{\subsubsection}[block]{\titlefont\bfseries\normalsize\color{cNavy!85!black}}{\thesubsubsection}{0.5em}{}
 \titlespacing*{\section}{0pt}{18pt}{9pt}
+% a section title is never left alone at the bottom of a page
+\pretocmd{\section}{\needspace{9\baselineskip}}{}{}
 \titlespacing*{\subsection}{0pt}{14pt}{5pt}
 \titlespacing*{\subsubsection}{0pt}{10pt}{3pt}
 
@@ -91,6 +93,8 @@
 \newcommand{\figcap}[1]{\par\vspace{4pt}\refstepcounter{figc}{\titlefont\small\bfseries\color{cNavy}شکل~\thefigc\ \ndsh\ #1}\par}
 \newcommand{\umlfig}[3][1]{\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.8\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}}
 \newcommand{\umlland}[3][1]{\begin{landscape}\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.84\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}\end{landscape}}
+% a landscape page with a heading and a short text above the figure: \umllandt[scale]{file}{caption}{text}
+\newcommand{\umllandt}[4][1]{\begin{landscape}#4\par\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.6\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}\end{landscape}}
 \newcounter{tabn}
 \newcommand{\tabcap}[1]{\par\vspace{6pt}\refstepcounter{tabn}{\titlefont\small\bfseries\color{cNavy}جدول~\thetabn\ \ndsh\ #1}\par\nopagebreak\vspace{2pt}}
 % a table with its caption, kept on one page: \begin{captbl}{caption} ... \end{captbl}
