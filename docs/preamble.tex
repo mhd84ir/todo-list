@@ -103,7 +103,7 @@
 \newcommand{\umlfig}[3][1]{\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.8\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}}
 \newcommand{\umlland}[3][1]{\begin{landscape}\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.84\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}\end{landscape}}
 % a landscape page with a heading and a short text above the figure: \umllandt[scale]{file}{caption}{text}
-\newcommand{\umllandt}[4][1]{\begin{landscape}#4\par\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.6\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}\end{landscape}}
+\newcommand{\umllandt}[4][1]{\begin{landscape}#4\par\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.72\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}\end{landscape}}
 \newcounter{tabn}
 \renewcommand{\thetabn}{\pnum{\value{tabn}}}
 \newcommand{\tabcap}[1]{\par\vspace{6pt}\refstepcounter{tabn}{\titlefont\small\bfseries\color{cNavy}جدول~\thetabn\ \ndsh\ #1}\par\nopagebreak\vspace{2pt}}
