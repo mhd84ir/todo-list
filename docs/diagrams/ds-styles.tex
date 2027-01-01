@@ -29,6 +29,6 @@
 \newcommand{\dsobject}[4]{\node[dsnode] (#1) at (#2,#3) {\dsiconobject\\[1pt]#4};}
 % \dsarrow[options]{from}{to}{number}{verb}{label position}  (an empty number gives a plain link word)
 \newcommand{\dsarrow}[6][]{%
-  \draw[dsarrow,#1] (#2) -- node[dsverb,midway,#6] {\if\relax\detokenize{#4}\relax\else\dsnum{#4}\,\fi #5} (#3);}
+  \draw[dsarrow,#1] (#2) to node[dsverb,midway,#6] {\if\relax\detokenize{#4}\relax\else\dsnum{#4}\,\fi #5} (#3);}
 % \dsnote{key}{x}{y}{text}{target}
 \newcommand{\dsnoteat}[5]{\node[dsnote] (#1) at (#2,#3) {#4};\draw[dsnotelink] (#1) -- (#5);}
