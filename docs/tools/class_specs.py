@@ -54,8 +54,8 @@ SPECS["service"] = dict(
 SPECS["exceptions"] = dict(
     rows=[
         ["ServiceException"],
-        ["NotFoundException", "NotLoggedInException", "ValidationException", "ConflictException"],
-        ["OperationNotAllowedException", "AuthenticationException", "StorageUnavailableException"],
+        ["NotFoundException", "NotLoggedInException", "ValidationException", "ConflictException",
+         "OperationNotAllowedException", "AuthenticationException", "StorageUnavailableException"],
     ],
 )
 
