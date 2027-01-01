@@ -17,7 +17,8 @@ import todo.service.AccountService;
 import todo.service.ListSummary;
 import todo.service.ServiceException;
 import todo.service.StatusChange;
-import todo.service.TodoService;
+import todo.service.TaskListService;
+import todo.service.TaskService;
 
 /** The console menu: reads lines, calls the services and prints the results. */
 public class ConsoleUI {
@@ -28,14 +29,16 @@ public class ConsoleUI {
     private final BufferedReader in;
     private final PrintStream out;
     private final AccountService accounts;
-    private final TodoService todo;
-    private User currentUser;
+    private final TaskListService lists;
+    private final TaskService tasks;
 
-    public ConsoleUI(BufferedReader in, PrintStream out, AccountService accounts, TodoService todo) {
+    public ConsoleUI(BufferedReader in, PrintStream out, AccountService accounts, TaskListService lists,
+                     TaskService tasks) {
         this.in = in;
         this.out = out;
         this.accounts = accounts;
-        this.todo = todo;
+        this.lists = lists;
+        this.tasks = tasks;
     }
 
     /** Runs the menu until the user leaves or the input ends. */
@@ -43,7 +46,7 @@ public class ConsoleUI {
         try {
             boolean running = true;
             while (running) {
-                running = currentUser == null ? guestMenu() : userMenu();
+                running = accounts.currentUser().isEmpty() ? guestMenu() : userMenu();
             }
         } catch (EndOfInput e) {
             out.println();
@@ -73,7 +76,7 @@ public class ConsoleUI {
 
     private boolean userMenu() {
         out.println();
-        out.println("=== منوی کاربر: " + currentUser.getUsername() + " ===");
+        out.println("=== منوی کاربر: " + accounts.currentUser().orElseThrow().getUsername() + " ===");
         out.println("1) ایجاد فهرست");
         out.println("2) مشاهده‌ی فهرست‌ها");
         out.println("3) حذف فهرست");
@@ -123,15 +126,15 @@ public class ConsoleUI {
         String username = ask("نام کاربری: ");
         String password = ask("رمز عبور: ");
         try {
-            currentUser = accounts.login(username, password);
-            out.println("ورود با موفقیت انجام شد. خوش آمدید، " + currentUser.getUsername());
+            User user = accounts.login(username, password);
+            out.println("ورود با موفقیت انجام شد. خوش آمدید، " + user.getUsername());
         } catch (ServiceException e) {
             out.println(e.getMessage());
         }
     }
 
     private void logout() {
-        currentUser = null;
+        accounts.logout();
         out.println("از حساب خارج شدید");
     }
 
@@ -140,7 +143,7 @@ public class ConsoleUI {
     private void createList() {
         String name = ask("نام فهرست: ");
         try {
-            TaskList list = todo.createList(currentUser, name);
+            TaskList list = lists.createList(name);
             out.println("فهرست «" + list.getName() + "» با شناسه‌ی " + list.getId() + " ساخته شد");
         } catch (ServiceException e) {
             out.println(e.getMessage());
@@ -148,7 +151,7 @@ public class ConsoleUI {
     }
 
     private void viewLists() {
-        List<ListSummary> summaries = todo.viewLists(currentUser);
+        List<ListSummary> summaries = lists.viewLists();
         if (summaries.isEmpty()) {
             out.println("هنوز فهرستی ندارید");
             return;
@@ -165,7 +168,7 @@ public class ConsoleUI {
             return;
         }
         try {
-            todo.deleteList(currentUser, id);
+            lists.deleteList(id);
             out.println("فهرست حذف شد");
         } catch (ServiceException e) {
             out.println(e.getMessage());
@@ -190,7 +193,7 @@ public class ConsoleUI {
             return;
         }
         try {
-            Task task = todo.addTask(currentUser, listId, title, priority, deadline);
+            Task task = tasks.addTask(listId, title, priority, deadline);
             out.println("کار «" + task.getTitle() + "» با شناسه‌ی " + task.getId() + " به فهرست «"
                     + task.getList().getName() + "» اضافه شد");
         } catch (ServiceException e) {
@@ -204,12 +207,12 @@ public class ConsoleUI {
             return;
         }
         try {
-            List<Task> tasks = todo.tasksOf(currentUser, listId);
-            if (tasks.isEmpty()) {
+            List<Task> found = tasks.tasksOf(listId);
+            if (found.isEmpty()) {
                 out.println("این فهرست کاری ندارد");
                 return;
             }
-            for (Task task : tasks) {
+            for (Task task : found) {
                 out.println("شناسه: " + task.getId() + " | عنوان: " + task.getTitle()
                         + " | اولویت: " + task.getPriority().label()
                         + " | مهلت: " + deadlineText(task)
@@ -236,7 +239,7 @@ public class ConsoleUI {
             return;
         }
         try {
-            todo.editTask(currentUser, taskId, title, priority, deadline);
+            tasks.editTask(taskId, title, priority, deadline);
             out.println("کار ویرایش شد");
         } catch (ServiceException e) {
             out.println(e.getMessage());
@@ -259,7 +262,7 @@ public class ConsoleUI {
             return;
         }
         try {
-            StatusChange change = todo.changeStatus(currentUser, taskId, target);
+            StatusChange change = tasks.changeStatus(taskId, target);
             out.println("وضعیت کار «" + change.task().getTitle() + "» به «" + target.label() + "» تغییر کرد");
             out.println("کارهای انجام‌نشده‌ی فهرست «" + change.task().getList().getName() + "»: "
                     + change.remainingInList());
@@ -274,10 +277,10 @@ public class ConsoleUI {
             return;
         }
         try {
-            Task task = todo.findTask(currentUser, taskId);
+            Task task = tasks.findTask(taskId);
             String answer = ask("کار «" + task.getTitle() + "» حذف شود؟ (بله/خیر): ").trim();
             if (answer.equals("بله") || answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("yes")) {
-                todo.deleteTask(currentUser, taskId);
+                tasks.deleteTask(taskId);
                 out.println("کار حذف شد");
             } else {
                 out.println("حذف انجام نشد؛ کار در فهرست باقی ماند");
@@ -288,7 +291,7 @@ public class ConsoleUI {
     }
 
     private void overdueTasks() {
-        List<Task> overdue = todo.overdueTasks(currentUser);
+        List<Task> overdue = tasks.overdueTasks();
         if (overdue.isEmpty()) {
             out.println("کار عقب‌افتاده‌ای وجود ندارد");
             return;

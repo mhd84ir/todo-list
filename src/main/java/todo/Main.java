@@ -8,8 +8,19 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import todo.repository.TaskListRepository;
+import todo.repository.TaskRepository;
+import todo.repository.UserRepository;
+import todo.repository.memory.InMemoryTaskListRepository;
+import todo.repository.memory.InMemoryTaskRepository;
+import todo.repository.memory.InMemoryUserRepository;
 import todo.service.AccountService;
-import todo.service.TodoService;
+import todo.service.Session;
+import todo.service.TaskListService;
+import todo.service.TaskService;
+import todo.service.impl.DefaultAccountService;
+import todo.service.impl.DefaultTaskListService;
+import todo.service.impl.DefaultTaskService;
 import todo.ui.ConsoleUI;
 
 /** Starts the application: builds the services and the console UI and runs the menu. */
@@ -23,10 +34,15 @@ public final class Main {
      * instead of {@link #main}, so they can feed input, capture output and fix the date.
      */
     public static void run(InputStream input, PrintStream output, Clock clock) {
-        AccountService accounts = new AccountService();
-        TodoService todo = new TodoService(clock);
+        UserRepository users = new InMemoryUserRepository();
+        TaskListRepository lists = new InMemoryTaskListRepository();
+        TaskRepository tasks = new InMemoryTaskRepository();
+        Session session = new Session();
+        AccountService accounts = new DefaultAccountService(session, users);
+        TaskListService listService = new DefaultTaskListService(session, lists, tasks);
+        TaskService taskService = new DefaultTaskService(session, lists, tasks, clock);
         BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
-        new ConsoleUI(reader, output, accounts, todo).run();
+        new ConsoleUI(reader, output, accounts, listService, taskService).run();
     }
 
     /** The system property {@code todo.today} (yyyy-MM-dd) fixes today's date, which is used for repeatable runs. */
