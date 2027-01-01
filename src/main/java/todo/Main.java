@@ -14,6 +14,8 @@ import todo.repository.UserRepository;
 import todo.repository.memory.InMemoryTaskListRepository;
 import todo.repository.memory.InMemoryTaskRepository;
 import todo.repository.memory.InMemoryUserRepository;
+import todo.cli.ConsoleApp;
+import todo.cli.ConsoleIO;
 import todo.service.AccountService;
 import todo.service.Session;
 import todo.service.TaskListService;
@@ -21,7 +23,6 @@ import todo.service.TaskService;
 import todo.service.impl.DefaultAccountService;
 import todo.service.impl.DefaultTaskListService;
 import todo.service.impl.DefaultTaskService;
-import todo.ui.ConsoleUI;
 
 /** Starts the application: builds the services and the console UI and runs the menu. */
 public final class Main {
@@ -42,7 +43,7 @@ public final class Main {
         TaskListService listService = new DefaultTaskListService(session, lists, tasks);
         TaskService taskService = new DefaultTaskService(session, lists, tasks, clock);
         BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
-        new ConsoleUI(reader, output, accounts, listService, taskService).run();
+        new ConsoleApp(new ConsoleIO(reader, output), accounts, listService, taskService).run();
     }
 
     /** The system property {@code todo.today} (yyyy-MM-dd) fixes today's date, which is used for repeatable runs. */
