@@ -1,0 +1,11 @@
+user|ali|username=ali|passwordHash=hash:ali
+hash|ali|salt=byte[16]|hash=byte[32]
+user|sara|username=sara|passwordHash=hash:sara
+hash|sara|salt=byte[16]|hash=byte[32]
+list|1|id=1|name=خرید|owner=ali
+list|2|id=2|name=دانشگاه|owner=ali
+list|3|id=3|name=کار|owner=sara
+task|1|id=1|list=1|title=شیر|priority=MEDIUM|deadline=2026-03-12|status=NOT_DONE
+task|2|id=2|list=1|title=نان|priority=HIGH|deadline=null|status=DONE
+task|3|id=3|list=2|title=تمرین|priority=LOW|deadline=2026-03-20|status=NOT_DONE
+task|4|id=4|list=3|title=گزارش|priority=MEDIUM|deadline=null|status=NOT_DONE

@@ -72,7 +72,42 @@ def main():
 
 
 def check_against_code():
-    raise SystemExit("--check needs the Java sources of the model package")
+    """Every class, field and method signature of the model must equal what the Java sources declare."""
+    import javaparse
+
+    types = {t.name: t for t in javaparse.parse_all() if t.layer == "model"}
+    problems = []
+    for c in CLASSES:
+        t = types.get(c["name"])
+        if t is None:
+            problems.append(f"{c['name']}: no such class in todo.model")
+            continue
+        if t.kind == "enum":
+            code_fields = list(t.constants)
+        else:
+            code_fields = [f"- {f.name}: {f.type}" for f in t.fields if not f.static]
+        doc_fields = [f.replace(" [0..1]", "") for f in c["fields"]]
+        if code_fields != doc_fields:
+            problems.append(f"{c['name']}: fields differ\n   model: {doc_fields}\n   code:  {code_fields}")
+        code_methods = []
+        for m in t.methods:
+            if m.is_constructor or m.visibility != "public" or m.name in ("toString", "equals", "hashCode"):
+                continue
+            if m.name.startswith("get") and m.name[3:4].isupper():
+                continue
+            params = ", ".join(f"{p.name}: {p.type}" for p in m.params)
+            code_methods.append(f"+ {m.name}({params}): {m.returns}")
+        doc_methods = [m.replace("\n", " ") for m in c["methods"]]
+        doc_methods = [m.replace(",  ", ", ") for m in doc_methods]
+        if code_methods != doc_methods:
+            problems.append(f"{c['name']}: methods differ\n   model: {doc_methods}\n   code:  {code_methods}")
+    for r in RELATIONS:
+        t = types[r["from"]]
+        if not any(r["to"] in f.type and f.name == r["role"] for f in t.fields):
+            problems.append(f"relation {r['from']} -> {r['to']}: no field '{r['role']}' of that type in the code")
+    if problems:
+        raise SystemExit("the domain model differs from the code:\n" + "\n".join(problems))
+    print(f"domain model matches the code ({len(CLASSES)} classes, {len(RELATIONS)} relations checked)")
 
 
 if __name__ == "__main__":
