@@ -20,6 +20,7 @@ Thumbs.db
 *.aux
 *.toc
 *.out
+!src/test/resources/scenarios/*.out
 *.xdv
 *.fls
 *.fdb_latexmk
