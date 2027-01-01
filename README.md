@@ -115,9 +115,12 @@ The diagrams are generated from the Java sources, so they follow the code. With 
 mvn test                                    # the deployment diagram reads the test count from the reports
 cd docs
 for g in gen_domain_stories gen_domain_model gen_class_diagrams gen_architecture_diagrams \
-         gen_object_diagram gen_activity_diagram gen_sequence_diagram; do python3 tools/$g.py; done
-xelatex Report.tex && xelatex Report.tex
+         gen_object_diagram gen_activity_diagram gen_sequence_diagram gen_behaviour_table; do python3 tools/$g.py; done
+xelatex Report.tex && xelatex Report.tex && xelatex Report.tex
 ```
+
+XeLaTeX runs three times: the first pass writes the headings and labels, the second one typesets the table of
+contents and the third one puts the final page numbers into it and into the "page x of y" footer.
 
 ## Git workflow
 

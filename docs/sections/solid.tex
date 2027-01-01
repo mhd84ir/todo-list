@@ -59,13 +59,13 @@ List<MenuEntry> entries() {
 \subsubsection{جمع‌بندی تصمیم‌ها}
 \begin{captbl}{ضعف نسخه‌ی ۱ و پاسخ آن در نسخه‌ی ۲}
 \small
-\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{4.5cm} >{\raggedleft\arraybackslash}p{1.6cm} X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{4.6cm} >{\centering\arraybackslash}p{2.2cm} >{\raggedleft\arraybackslash}X@{}}
 \rowcolor{cNavy!10}\textbf{ضعف در نسخه‌ی ۱} & \textbf{اصل} & \textbf{تصمیم در نسخه‌ی ۲}\\
 \code{TodoService} قواعد و ذخیره‌سازی را با هم دارد & \pb{SRP}{SRP} & سرویس‌های جدا بر مخزن‌های جدا؛ قواعد مدل در خود مدل\\
 \code{ConsoleUI} همه‌کاره و \code{switch} منو & \pb{SRP}{SRP} \pb{OCP}{OCP} & \code{ConsoleIO}، \code{Menu}، سه گروه دستور و فهرست \code{MenuEntry}\\
 ذخیره‌سازی ثابت و بی‌قرارداد & \pb{LSP}{LSP} & رابط‌های مخزن با قرارداد مکتوب و آزمون قرارداد\\
 کنسول کل سرویس را می‌شناسد & \pb{ISP}{ISP} & سه رابط سرویس کوچک و سه رابط مخزن کوچک\\
 \code{new} داخل کلاس‌ها & \pb{DIP}{DIP} & تزریق از سازنده و \code{Main} به‌عنوان ریشه‌ی ترکیب\\
-یک خطای همه‌منظوره & \pb{LSP}{LSP} \pb{DIP}{DIP} & استثناهای نوع‌دار و تبدیل \code{DataAccessException} به \code{StorageUnavailableException}\\
+یک خطای همه‌منظوره & \pb{LSP}{LSP} \pb{DIP}{DIP} & استثناهای نوع‌دار؛ \code{DataAccessException} به \code{StorageUnavailableException} تبدیل می‌شود\\
 \end{tabularx}
 \end{captbl}
