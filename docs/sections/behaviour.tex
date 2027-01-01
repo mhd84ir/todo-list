@@ -13,7 +13,7 @@
 \end{enumerate}
 
 \subsection{نتیجه}
-خروجی اسکریپت (ثبت‌شده در \code{docs/generated/compare\_versions.txt}): \textbf{\lr{27 of 27}} سناریو در هر سه سنجش \lr{ok} هستند؛ یعنی نسخه‌ی ۲ در همه‌ی ۲۷ نشست دقیقاً همان
+خروجی اسکریپت (ثبت‌شده در \code{docs/generated/compare\_versions.txt}): \textbf{هر ۲۷ سناریو} در هر سه سنجش \lr{ok} هستند؛ یعنی نسخه‌ی ۲ در همه‌ی ۲۷ نشست دقیقاً همان
 خروجی نسخه‌ی ۱ را می‌دهد. جدول زیر (که برنامه از روی همان خروجی می‌سازد و با هر ناهمخوانی متوقف می‌شود) سناریوها را به داستان‌ها نسبت می‌دهد.
 \input{generated/behaviour_table}
 
@@ -22,7 +22,7 @@
 در نسخه‌ی ۱ هر داستان یک متد هم‌نام در \code{ConsoleUI} و در سرویس داشت (مثلاً \code{createList})؛ نام متدهای نسخه‌ی ۲ در جدول ۶ آمده است.
 \begingroup\footnotesize
 \tabcap{مقایسه‌ی پیش و پس به تفکیک داستان}
-\begin{longtable}{@{}>{\centering\arraybackslash}p{0.7cm} >{\raggedleft\arraybackslash}p{3.3cm} >{\raggedleft\arraybackslash}p{5.5cm} >{\raggedleft\arraybackslash}p{6.9cm}@{}}
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.2cm} >{\raggedleft\arraybackslash}p{3.3cm} >{\raggedleft\arraybackslash}p{5.2cm} >{\raggedleft\arraybackslash}p{6.6cm}@{}}
 \rowcolor{cNavy!10}\textbf{\lr{\#}} & \textbf{نسخه‌ی ۱} & \textbf{نسخه‌ی ۲} & \textbf{خروجی مشترک (نمونه)}\\\endfirsthead
 \rowcolor{cNavy!10}\textbf{\lr{\#}} & \textbf{نسخه‌ی ۱} & \textbf{نسخه‌ی ۲} & \textbf{خروجی مشترک (نمونه)}\\\endhead
 ۱ & \code{ConsoleUI}\par\code{AccountService} (نگاشت کاربران درون کلاس) & \code{AccountCommands}\par\code{DefaultAccountService}\par\code{UserRepository} & «رمز عبور باید دست‌کم ۸ نویسه باشد»؛ «این نام کاربری قبلاً ثبت شده است»\\
@@ -31,13 +31,13 @@
 ۴ & \code{ConsoleUI}\par\code{TodoService} & \code{ListCommands}\par\code{DefaultTaskListService}\par\code{TaskListRepository} & «فهرستی با این نام قبلاً ساخته‌اید»؛ «نام فهرست نباید بیش از ۴۰ نویسه باشد»\\
 ۵ & \code{ConsoleUI}\par\code{TodoService} & \code{ListCommands}\par\code{DefaultTaskListService} & «شناسه: 1 \lr{\textbar} نام: خرید \lr{\textbar} کارهای انجام‌نشده: 1»؛ «هنوز فهرستی ندارید»\\
 ۶ & \code{ConsoleUI}\par\code{TodoService} & \code{ListCommands}\par\code{DefaultTaskListService} & «فهرست خالی نیست؛ ابتدا همه‌ی کارهای آن (حتی کارهای انجام‌شده) را حذف کنید»\\
-۷ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService} & «مهلت نمی‌تواند پیش از امروز باشد»؛ «قالب مهلت نادرست است؛ تاریخ میلادی را به‌صورت yyyy-MM-dd وارد کنید»\\
+۷ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService} & «مهلت نمی‌تواند پیش از امروز باشد»؛ «قالب مهلت نادرست است؛ تاریخ میلادی را به‌صورت \code{yyyy-MM-dd} وارد کنید»\\
 ۸ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService} & «مهلت: بدون مهلت»؛ «این فهرست کاری ندارد»\\
 ۹ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService}\par\code{Task.edit} & «کار انجام‌شده قابل ویرایش نیست؛ ابتدا آن را به حالت انجام‌نشده برگردانید»؛ مقدارهای نادرست، کار را تغییر نمی‌دهند\\
 ۱۰ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService}\par\code{StatusChange} & «کار هم‌اکنون در وضعیت «انجام‌نشده» است»؛ «کارهای انجام‌نشده‌ی فهرست «خرید»: 1»\\
 ۱۱ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService} & «حذف انجام نشد؛ کار در فهرست باقی ماند»\\
 ۱۲ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService}\par\code{Task.isOverdue} & «کار عقب‌افتاده‌ای وجود ندارد»؛ مرتب‌سازی بر حسب مهلت و سپس شناسه\\
-مشترک & \code{ownedList}، \code{ownedTask} در \code{TodoService} & \code{OwnedItems}\par\code{NotFoundException} & «مورد یافت نشد» برای شناسه‌ی ناموجود و شناسه‌ی دیگران (\code{s13\_isolation})\\
+۴ تا ۱۲ & \code{TodoService}\par (\code{ownedList}، \code{ownedTask}) & \code{OwnedItems}\par\code{NotFoundException} & «مورد یافت نشد» برای شناسه‌ی ناموجود و شناسه‌ی دیگران (\code{s13\_isolation})\\
 \end{longtable}
 \endgroup
 

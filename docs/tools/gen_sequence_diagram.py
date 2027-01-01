@@ -31,7 +31,7 @@ LIFELINES = [
     ("task", "task : Task", "Task"),
 ]
 SPACING = 3.1
-STEP = 0.7
+STEP = 0.62
 
 # ("call", from, to, label, methods) | ("ret", from, to, label) | ("self", at, label, methods)
 # ("open", "opt"|"alt", guard, left_key, right_key) | ("else", guard) | ("close",)     methods: "a|b" or None

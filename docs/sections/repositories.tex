@@ -14,10 +14,10 @@
 \code{findByOwnerAndName} & \code{Optional<TaskList>} & \code{Optional} خالی & فقط وقتی خواندن ممکن نیست\\
 \rowcolor{cNavy!4}\multicolumn{4}{@{}r}{\code{TaskRepository}}\\
 \code{findById} & \code{Optional<Task>} & \code{Optional} خالی & فقط وقتی خواندن ممکن نیست\\
-\code{findByList}، \code{findByOwner} & کارها بر حسب شناسه (نسخه‌ی مستقل) & فهرست خالی، نه \code{null} & فقط وقتی خواندن ممکن نیست\\
-\rowcolor{cNavy!4}\multicolumn{4}{@{}r}{هر سه مخزن (فهرست و کار در \code{nextId}، \code{add}، \code{remove})}\\
+\code{findByList}\par\code{findByOwner} & کارها بر حسب شناسه (نسخه‌ی مستقل) & فهرست خالی، نه \code{null} & فقط وقتی خواندن ممکن نیست\\
+\rowcolor{cNavy!4}\multicolumn{4}{@{}r}{متدهای مشترک \code{TaskListRepository} و \code{TaskRepository}}\\
 \code{nextId} & شناسه‌ی مثبت، بزرگ‌تر از همه‌ی شناسه‌های قبلی & \dsh & وقتی ذخیره‌سازی در دسترس نیست\\
-\code{add}، \code{remove} & \dsh & \code{remove} چیزِ ذخیره‌نشده بی‌اثر است و خطا نیست & نوشتن ممکن نیست؛ داده تغییر نکرده است\\
+\code{add}\par\code{remove} & \dsh & \code{remove} چیزِ ذخیره‌نشده بی‌اثر است و خطا نیست & نوشتن ممکن نیست؛ داده تغییر نکرده است\\
 \end{tabularx}
 \end{captbl}
 

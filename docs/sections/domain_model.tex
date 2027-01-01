@@ -23,7 +23,7 @@
 \subsection{روابط و تعدد}
 \begin{captbl}{روابط مدل دامنه}
 \small
-\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{3.3cm} >{\centering\arraybackslash}p{3.2cm} >{\centering\arraybackslash}p{2.2cm} X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{4.4cm} >{\centering\arraybackslash}p{2.4cm} >{\centering\arraybackslash}p{2.8cm} X@{}}
 \rowcolor{cNavy!10}\textbf{رابطه} & \textbf{تعدد} & \textbf{نقش} & \textbf{معنا}\\
 \code{User} \ndsh\ \code{PasswordHash} & \lr{1} به \lr{1} & \code{passwordHash} & هر کاربر دقیقاً یک هش رمز عبور دارد.\\
 \code{TaskList} \ndsh\ \code{User} & \lr{0..*} به \lr{1} & \code{owner} & هر فهرست به یک کاربر تعلق دارد و هر کاربر می‌تواند فهرست‌های بسیاری (یا هیچ) داشته باشد.\\
@@ -33,6 +33,8 @@
 \end{tabularx}
 \end{captbl}
 
+\umlland[1.1]{domain_model}{مدل دامنه: موجودیت‌ها، اشیای مقداری، روابط و تعدد آن‌ها}
+
 \begin{tipbox}[تصمیم‌های مدل‌سازی]
 \begin{itemize}
 \item رابطه‌ها فقط یک‌طرفه‌اند: کار فهرستش را و فهرست صاحبش را می‌شناسد، ولی فهرست مجموعه‌ی کارهایش را نگه نمی‌دارد. پرسش‌هایی مانند «کارهای یک فهرست» یا
@@ -41,5 +43,3 @@
 \item قواعد مربوط به وضعیت یک کار (کار انجام‌شده ویرایش نمی‌شود، کار عقب‌افتاده چیست) به خود \code{Task} داده شده‌اند.
 \end{itemize}
 \end{tipbox}
-
-\umlland[1.1]{domain_model}{مدل دامنه: موجودیت‌ها، اشیای مقداری، روابط و تعدد آن‌ها}

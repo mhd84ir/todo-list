@@ -1,6 +1,6 @@
 \section{راهنمای اجرا و نتیجه‌ی بررسی‌ها}
 \subsection{نیازمندی‌ها}
-\lr{JDK} نسخه‌ی ۱۷ یا بالاتر (برنامه با \lr{JDK 21} ساخته و آزمایش شده)، \lr{Maven} ۳٫۸ یا بالاتر (کتابخانه‌ی \lr{JUnit 5} را خود \lr{Maven} می‌گیرد) و ترمینالی که \lr{UTF-8} نشان بدهد (در \lr{Windows} ابتدا \code{chcp 65001}).
+\lr{JDK} نسخه‌ی ۱۷ یا بالاتر (برنامه با \lr{JDK 21} ساخته و آزمایش شده)، \lr{Maven 3.8} یا بالاتر (کتابخانه‌ی \lr{JUnit 5} را خود \lr{Maven} می‌گیرد) و ترمینالی که \lr{UTF-8} نشان بدهد (در \lr{Windows} ابتدا \code{chcp 65001}).
 
 \subsection{ساخت، آزمون و اجرا}
 \begin{LTR}
@@ -40,8 +40,8 @@ docs/                    report, diagram sources (diagrams/), generators (tools/
 \small
 \begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{5.2cm} X@{}}
 \rowcolor{cNavy!10}\textbf{بررسی} & \textbf{نتیجه}\\
-\code{mvn test} & \lr{108} آزمون، بدون شکست\\
-مقایسه‌ی دو نسخه (\code{compare\_versions.sh}) & \lr{27 of 27} سناریو یکسان (بخش ۶)\\
+\code{mvn test} & ۱۰۸ آزمون، بدون شکست\\
+مقایسه‌ی دو نسخه (\code{compare\_versions.sh}) & هر ۲۷ سناریو یکسان (بخش ۶)\\
 مدل دامنه با کد & \code{gen\_domain\_model.py --check}: شش کلاس و پنج رابطه مطابق سورس\\
 نمودارهای کلاس، مؤلفه، شیء، فعالیت و توالی & برنامه‌های سازنده همه‌ی نام‌ها و متدها را در سورس می‌یابند\\
 ثبت‌نام و ورود با رمز & رمز فقط به‌صورت هش \lr{PBKDF2-HMAC-SHA256} با نمک تصادفی نگه داشته می‌شود\\

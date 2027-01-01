@@ -25,6 +25,13 @@ STORY_TITLES = {
 }
 
 
+FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+
+
+def fa(number):
+    return str(number).translate(FA_DIGITS)
+
+
 def read_results():
     rows = {}
     for line in RESULT.read_text(encoding="utf-8").splitlines():
@@ -52,7 +59,8 @@ def main():
            "\\rowcolor{cNavy!10}\\textbf{داستان} & \\textbf{عنوان} & \\textbf{سناریوها (\\lr{old = new = recorded})} & \\textbf{یکسان}\\\\"]
     for story, names in sorted(stories.items()):
         listing = ", ".join("\\code{%s}" % n.replace("_", "\\_") for n in names)
-        out.append(f"\\lr{{{story}}} & {STORY_TITLES[story]} & \\lr{{{listing}}} & \\lr{{{len(names)}/{len(names)}}}\\\\")
+        count = fa(len(names))
+        out.append(f"{fa(story)} & {STORY_TITLES[story]} & \\lr{{{listing}}} & {count}/{count}\\\\")
     out += ["\\end{tabularx}", "\\end{captbl}"]
     OUT.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"behaviour_table.tex: {len(rows)} scenarios, {len(stories)} groups, all identical")
