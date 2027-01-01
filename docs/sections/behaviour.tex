@@ -1,0 +1,61 @@
+\section{مقایسه‌ی رفتار پیش و پس از بازطراحی}
+هدف بازطراحی تغییر ساختار بود، نه رفتار. برای اینکه این ادعا قابل سنجش باشد، پیش از هر تغییری رفتار نسخه‌ی ۱ ضبط شد.
+
+\subsection{روش سنجش}
+\begin{enumerate}
+\item \textbf{سناریوها.} ۲۷ فایل \code{src/test/resources/scenarios/*.in} یک نشست کامل کنسول را شامل پاسخ‌های کاربر (حتی ورودی نادرست) می‌نویسند.
+  برای داستان‌هایی که به تاریخ وابسته‌اند، خط \code{@today yyyy-MM-dd} تاریخ «امروز» را ثابت می‌کند.
+\item \textbf{ضبط.} \code{ScenarioPlayer} هر سناریو را روی برنامه اجرا می‌کند و تمام خروجی (منوها، پرسش‌ها و پیام‌ها) را در \code{*.out} می‌نویسد. این فایل‌ها روی نسخه‌ی ۱ و پیش از
+  بازطراحی ضبط و کامیت شدند.
+\item \textbf{آزمون.} \code{ScenarioTest} در هر اجرای \code{mvn test} هر سناریو را روی کد فعلی اجرا می‌کند و خروجی را با فایل ضبط‌شده بایت‌به‌بایت می‌سنجد.
+\item \textbf{مقایسه‌ی مستقیم.} \code{tools/compare\_versions.sh} برچسب \code{v1-initial} را در یک \lr{git worktree} می‌سازد، همه‌ی سناریوها را روی هر دو نسخه اجرا می‌کند و برای هر سناریو سه چیز را می‌سنجد:
+  خروجی نسخه‌ی ۱ با ضبط، خروجی نسخه‌ی ۲ با ضبط، و دو خروجی با هم.
+\end{enumerate}
+
+\subsection{نتیجه}
+خروجی اسکریپت (ثبت‌شده در \code{docs/generated/compare\_versions.txt}): \textbf{\lr{27 of 27}} سناریو در هر سه سنجش \lr{ok} هستند؛ یعنی نسخه‌ی ۲ در همه‌ی ۲۷ نشست دقیقاً همان
+خروجی نسخه‌ی ۱ را می‌دهد. جدول زیر (که برنامه از روی همان خروجی می‌سازد و با هر ناهمخوانی متوقف می‌شود) سناریوها را به داستان‌ها نسبت می‌دهد.
+\input{generated/behaviour_table}
+
+\subsection{مقایسه‌ی پیش و پس برای هر داستان}
+ستون‌های «نسخه‌ی ۱» و «نسخه‌ی ۲» می‌گویند منطق هر داستان در کدام کلاس‌ها بود و اکنون کجاست؛ ستون آخر نمونه‌ای از خروجی مشترک دو نسخه است که سناریوها ثبت کرده‌اند.
+در نسخه‌ی ۱ هر داستان یک متد هم‌نام در \code{ConsoleUI} و در سرویس داشت (مثلاً \code{createList})؛ نام متدهای نسخه‌ی ۲ در جدول ۶ آمده است.
+\begingroup\footnotesize
+\tabcap{مقایسه‌ی پیش و پس به تفکیک داستان}
+\begin{longtable}{@{}>{\centering\arraybackslash}p{0.7cm} >{\raggedleft\arraybackslash}p{3.3cm} >{\raggedleft\arraybackslash}p{5.5cm} >{\raggedleft\arraybackslash}p{6.9cm}@{}}
+\rowcolor{cNavy!10}\textbf{\lr{\#}} & \textbf{نسخه‌ی ۱} & \textbf{نسخه‌ی ۲} & \textbf{خروجی مشترک (نمونه)}\\\endfirsthead
+\rowcolor{cNavy!10}\textbf{\lr{\#}} & \textbf{نسخه‌ی ۱} & \textbf{نسخه‌ی ۲} & \textbf{خروجی مشترک (نمونه)}\\\endhead
+۱ & \code{ConsoleUI}\par\code{AccountService} (نگاشت کاربران درون کلاس) & \code{AccountCommands}\par\code{DefaultAccountService}\par\code{UserRepository} & «رمز عبور باید دست‌کم ۸ نویسه باشد»؛ «این نام کاربری قبلاً ثبت شده است»\\
+۲ & \code{ConsoleUI} (کاربر جاری در فیلد)\par\code{AccountService} & \code{AccountCommands}\par\code{DefaultAccountService}\par\code{Session} & «نام کاربری یا رمز عبور نادرست است» (و مهمان ماندن)\\
+۳ & \code{ConsoleUI} & \code{AccountCommands}\par\code{Session} & «از حساب خارج شدید»\\
+۴ & \code{ConsoleUI}\par\code{TodoService} & \code{ListCommands}\par\code{DefaultTaskListService}\par\code{TaskListRepository} & «فهرستی با این نام قبلاً ساخته‌اید»؛ «نام فهرست نباید بیش از ۴۰ نویسه باشد»\\
+۵ & \code{ConsoleUI}\par\code{TodoService} & \code{ListCommands}\par\code{DefaultTaskListService} & «شناسه: 1 \lr{\textbar} نام: خرید \lr{\textbar} کارهای انجام‌نشده: 1»؛ «هنوز فهرستی ندارید»\\
+۶ & \code{ConsoleUI}\par\code{TodoService} & \code{ListCommands}\par\code{DefaultTaskListService} & «فهرست خالی نیست؛ ابتدا همه‌ی کارهای آن (حتی کارهای انجام‌شده) را حذف کنید»\\
+۷ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService} & «مهلت نمی‌تواند پیش از امروز باشد»؛ «قالب مهلت نادرست است؛ تاریخ میلادی را به‌صورت yyyy-MM-dd وارد کنید»\\
+۸ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService} & «مهلت: بدون مهلت»؛ «این فهرست کاری ندارد»\\
+۹ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService}\par\code{Task.edit} & «کار انجام‌شده قابل ویرایش نیست؛ ابتدا آن را به حالت انجام‌نشده برگردانید»؛ مقدارهای نادرست، کار را تغییر نمی‌دهند\\
+۱۰ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService}\par\code{StatusChange} & «کار هم‌اکنون در وضعیت «انجام‌نشده» است»؛ «کارهای انجام‌نشده‌ی فهرست «خرید»: 1»\\
+۱۱ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService} & «حذف انجام نشد؛ کار در فهرست باقی ماند»\\
+۱۲ & \code{ConsoleUI}\par\code{TodoService} & \code{TaskCommands}\par\code{DefaultTaskService}\par\code{Task.isOverdue} & «کار عقب‌افتاده‌ای وجود ندارد»؛ مرتب‌سازی بر حسب مهلت و سپس شناسه\\
+مشترک & \code{ownedList}، \code{ownedTask} در \code{TodoService} & \code{OwnedItems}\par\code{NotFoundException} & «مورد یافت نشد» برای شناسه‌ی ناموجود و شناسه‌ی دیگران (\code{s13\_isolation})\\
+\end{longtable}
+\endgroup
+
+\subsection{چه چیزی عمداً تغییر کرد}
+تنها رفتار تازه مسیر «خطای ذخیره‌سازی» است. نسخه‌ی ۱ چنین مسیری نداشت، و با ذخیره‌سازی حافظه‌ای هم در اجرای عادی رخ نمی‌دهد؛ اما چون مخزن‌ها قرارداد دارند، این مسیر باید تعریف‌شده می‌بود.
+پیام «خطای دسترسی به داده‌ها؛ عملیات انجام نشد» با \code{StorageFailureTest} آزمایش می‌شود: مخزن خراب تزریق می‌شود، پیام دیده می‌شود و داده‌ها تغییر نمی‌کنند.
+
+\subsection{آزمون‌های خودکار}
+\begin{captbl}{آزمون‌های نسخه‌ی نهایی (\lr{108} آزمون، همگی موفق)}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{5.6cm} >{\centering\arraybackslash}p{1.4cm} X@{}}
+\rowcolor{cNavy!10}\textbf{کلاس آزمون} & \textbf{تعداد} & \textbf{چه چیزی را می‌سنجد}\\
+\code{ScenarioTest} & \lr{27} & همان ۲۷ سناریو در برابر ضبط نسخه‌ی ۱\\
+\code{InMemory*RepositoryTest} (سه کلاس) & \lr{25} & قرارداد سه مخزن\\
+\code{Default*ServiceTest} (سه کلاس) & \lr{33} & قواعد داستان‌ها با مخزن حافظه‌ای\\
+\code{StorageFailureTest} & \lr{5} & خطای ذخیره‌سازی و ثابت‌ماندن داده‌ها\\
+\code{StorageFailureTranslatorTest} & \lr{3} & فقط \code{DataAccessException} تبدیل می‌شود\\
+\code{PasswordHashTest}، \code{PriorityTest}، \code{TaskTest} & \lr{14} & مدل\\
+\code{ObjectDiagramStateTest} & \lr{1} & وضعیت شیءهای نمودار شیء\\
+\end{tabularx}
+\end{captbl}

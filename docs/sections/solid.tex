@@ -1,0 +1,71 @@
+\subsection{پنج اصل \lr{SOLID} در این طراحی}
+در هر اصل، تصمیم، جای آن در کد و سنجش آن آمده است.
+
+\begin{principlebox}{SRP}{اصل مسئولیت یگانه (\lr{SRP})}
+\textbf{پیش از بازطراحی:} \code{TodoService} قواعد و ذخیره‌سازی را با هم داشت و \code{ConsoleUI} منو، ورودی، چاپ و جریان داستان‌ها را. \\
+\textbf{پس از بازطراحی:} هر کلاس یک دلیل برای تغییر دارد:
+\begin{itemize}
+\item \code{ConsoleIO} فقط می‌خواند و چاپ می‌کند؛ \code{Menu} فقط منو را نشان می‌دهد و گزینه را اجرا می‌کند؛ \code{AccountCommands}، \code{ListCommands} و \code{TaskCommands}
+  هر کدام جریان یک گروه از داستان‌ها را دارند.
+\item سه سرویس جدا برای حساب، فهرست‌ها و کارها؛ \code{Session} فقط کاربر جاری را نگه می‌دارد؛ \code{OwnedItems} فقط «این مورد مال این کاربر است؟» را می‌داند.
+\item مخزن‌ها فقط ذخیره و جست‌وجو می‌کنند و هیچ قاعده‌ای ندارند؛ قواعد خود داده (مثلاً \code{Task.edit}، \code{Task.isOverdue}) در مدل هستند.
+\end{itemize}
+بزرگ‌ترین کلاس لایه‌ی سرویس اکنون \lr{123} خط است (\code{DefaultTaskService}) و بزرگ‌ترین کلاس کنسول \lr{108} خط (\code{TaskCommands})؛ در نسخه‌ی ۱ این اعداد \lr{197} و \lr{363} بودند.
+\end{principlebox}
+
+\begin{principlebox}{OCP}{اصل باز و بسته (\lr{OCP})}
+منو از فهرستی از \code{MenuEntry} ساخته می‌شود (یک \lr{record} با کلید، برچسب و عمل). برای داستان تازه فقط یک \code{MenuEntry} به فهرست یک گروه دستور افزوده می‌شود؛
+\code{Menu} و بقیه‌ی گروه‌ها دست نمی‌خورند. نمونه از \code{ListCommands}:
+\begin{LTR}
+\begin{lstlisting}[style=jv]
+List<MenuEntry> entries() {
+    return List.of(
+            new MenuEntry("1", "create list", this::createList),
+            new MenuEntry("2", "view lists", this::viewLists),
+            new MenuEntry("3", "delete list", this::deleteList));
+}
+\end{lstlisting}
+\end{LTR}
+
+(برچسب‌های فارسی کد در این نمونه برای خوانایی انگلیسی شده‌اند.) در لایه‌ی مخزن هم ذخیره‌سازی جدید با پیاده‌سازی تازه‌ی رابط افزوده می‌شود، بی‌آنکه سرویس‌ها تغییر کنند.
+\end{principlebox}
+
+\begin{principlebox}{LSP}{اصل جایگزینی لیسکوف (\lr{LSP})}
+هر پیاده‌سازی مخزن باید بتواند جای رابطش بنشیند بی‌آنکه رفتار سرویس عوض شود. برای همین قرارداد مخزن‌ها نوشته شد و آزمون قرارداد (بخش ۵) برای هر پیاده‌سازی
+اجرا می‌شود. آزمون‌های سرویس هم با مخزن حافظه‌ای انجام می‌شوند، و \code{StorageFailureTest} زیرکلاس‌هایی از همان مخزن‌ها می‌سازد که به‌جای جواب دادن خطا می‌دهند؛ چون سرویس
+فقط قرارداد را می‌شناسد، رفتارش در هر دو حالت همان است که در قرارداد آمده (خطا به \code{StorageUnavailableException} می‌رسد و داده تغییر نمی‌کند).
+\end{principlebox}
+
+\begin{principlebox}{ISP}{اصل جداسازی رابط‌ها (\lr{ISP})}
+رابط‌ها کوچک و بر اساس نیاز مصرف‌کننده‌اند. کنسول سه رابط سرویس (\code{AccountService}، \code{TaskListService}، \code{TaskService}) می‌گیرد و هر دستور فقط همان رابطی را که لازم دارد:
+\code{AccountCommands} فقط \code{AccountService}، \code{ListCommands} فقط \code{TaskListService} و \code{TaskCommands} فقط \code{TaskService}. سرویس‌ها هم سه رابط مخزن جدا می‌گیرند،
+نه یک «مخزن کل»: \code{DefaultAccountService} فقط \code{UserRepository} را می‌بیند و \code{DefaultTaskListService} فقط فهرست و کار را.
+\end{principlebox}
+
+\begin{principlebox}{DIP}{اصل وارونگی وابستگی (\lr{DIP})}
+لایه‌ی بالاتر به انتزاع لایه‌ی پایین‌تر وابسته است. همه‌ی وابستگی‌ها از سازنده و با نوع رابط گرفته می‌شوند:
+\begin{LTR}
+\lstinputlisting[style=jv,firstline=22,lastline=36]{../src/main/java/todo/service/impl/DefaultTaskService.java}
+\end{LTR}
+
+فقط \code{Main} (ریشه‌ی ترکیب) کلاس‌های مشخص را می‌شناسد و شیءها را به هم وصل می‌کند؛ نسخه‌ای از \code{run} که مخزن‌ها را به‌عنوان پارامتر می‌گیرد، جای تزریق ذخیره‌سازی دیگر است:
+\begin{LTR}
+\lstinputlisting[style=jv,firstline=44,lastline=54]{../src/main/java/todo/Main.java}
+\end{LTR}
+
+همین ساختار ساختن سرویس با مخزن ساختگی در آزمون‌ها را ممکن می‌کند (\code{ServiceFixture}، \code{StorageFailureTest}).
+\end{principlebox}
+
+\subsubsection{جمع‌بندی تصمیم‌ها}
+\begin{captbl}{ضعف نسخه‌ی ۱ و پاسخ آن در نسخه‌ی ۲}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{4.5cm} >{\raggedleft\arraybackslash}p{1.6cm} X@{}}
+\rowcolor{cNavy!10}\textbf{ضعف در نسخه‌ی ۱} & \textbf{اصل} & \textbf{تصمیم در نسخه‌ی ۲}\\
+\code{TodoService} قواعد و ذخیره‌سازی را با هم دارد & \pb{SRP}{SRP} & سرویس‌های جدا بر مخزن‌های جدا؛ قواعد مدل در خود مدل\\
+\code{ConsoleUI} همه‌کاره و \code{switch} منو & \pb{SRP}{SRP} \pb{OCP}{OCP} & \code{ConsoleIO}، \code{Menu}، سه گروه دستور و فهرست \code{MenuEntry}\\
+ذخیره‌سازی ثابت و بی‌قرارداد & \pb{LSP}{LSP} & رابط‌های مخزن با قرارداد مکتوب و آزمون قرارداد\\
+کنسول کل سرویس را می‌شناسد & \pb{ISP}{ISP} & سه رابط سرویس کوچک و سه رابط مخزن کوچک\\
+\code{new} داخل کلاس‌ها & \pb{DIP}{DIP} & تزریق از سازنده و \code{Main} به‌عنوان ریشه‌ی ترکیب\\
+یک خطای همه‌منظوره & \pb{LSP}{LSP} \pb{DIP}{DIP} & استثناهای نوع‌دار و تبدیل \code{DataAccessException} به \code{StorageUnavailableException}\\
+\end{tabularx}
+\end{captbl}

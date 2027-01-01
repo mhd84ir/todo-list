@@ -1,0 +1,56 @@
+\section{راهنمای اجرا و نتیجه‌ی بررسی‌ها}
+\subsection{نیازمندی‌ها}
+\lr{JDK} نسخه‌ی ۱۷ یا بالاتر (برنامه با \lr{JDK 21} ساخته و آزمایش شده)، \lr{Maven} ۳٫۸ یا بالاتر (کتابخانه‌ی \lr{JUnit 5} را خود \lr{Maven} می‌گیرد) و ترمینالی که \lr{UTF-8} نشان بدهد (در \lr{Windows} ابتدا \code{chcp 65001}).
+
+\subsection{ساخت، آزمون و اجرا}
+\begin{LTR}
+\begin{lstlisting}[style=cmd]
+mvn test                                     # 108 tests, including the 27 scenarios
+mvn package                                  # builds target/todo-list-1.0-SNAPSHOT.jar
+java -jar target/todo-list-1.0-SNAPSHOT.jar  # starts the console application
+java -Dtodo.today=2026-03-10 -jar target/todo-list-1.0-SNAPSHOT.jar   # fixed date
+tools/compare_versions.sh                    # v1-initial against the working tree
+\end{lstlisting}
+\end{LTR}
+
+منوها شماره‌دارند: مهمان «ثبت‌نام»، «ورود» و «خروج از برنامه» را می‌بیند و پس از ورود منوی داستان‌های ۴ تا ۱۲، «خروج از حساب» و «خروج از برنامه» باز می‌شود. مهلت به‌صورت \code{yyyy-MM-dd} نوشته می‌شود و
+پاسخ خالی یعنی «بدون مهلت» (در ویرایش: حذف مهلت). داده‌ها فقط در حافظه‌اند و با بستن برنامه از بین می‌روند.
+
+\subsection{ساختار پروژه}
+\begin{LTR}
+\begin{lstlisting}[style=cmd]
+pom.xml  README.md
+src/main/java/todo/
+    Main.java            composition root
+    cli/                 ConsoleApp, Menu, MenuEntry, ConsoleIO, *Commands
+    service/             service interfaces, Session, exceptions, ListSummary, StatusChange
+    service/impl/        Default*Service, OwnedItems, StorageFailureTranslator
+    repository/          repository interfaces, DataAccessException
+    repository/memory/   in-memory implementations
+    model/               User, PasswordHash, TaskList, Task, Priority, TaskStatus
+src/test/                unit, contract, storage-failure and scenario tests, scenarios/
+tools/compare_versions.sh
+docs/                    report, diagram sources (diagrams/), generators (tools/)
+\end{lstlisting}
+\end{LTR}
+
+
+\subsection{نتیجه‌ی بررسی‌ها}
+\begin{captbl}{بررسی‌های انجام‌شده روی نسخه‌ی نهایی}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{5.2cm} X@{}}
+\rowcolor{cNavy!10}\textbf{بررسی} & \textbf{نتیجه}\\
+\code{mvn test} & \lr{108} آزمون، بدون شکست\\
+مقایسه‌ی دو نسخه (\code{compare\_versions.sh}) & \lr{27 of 27} سناریو یکسان (بخش ۶)\\
+مدل دامنه با کد & \code{gen\_domain\_model.py --check}: شش کلاس و پنج رابطه مطابق سورس\\
+نمودارهای کلاس، مؤلفه، شیء، فعالیت و توالی & برنامه‌های سازنده همه‌ی نام‌ها و متدها را در سورس می‌یابند\\
+ثبت‌نام و ورود با رمز & رمز فقط به‌صورت هش \lr{PBKDF2-HMAC-SHA256} با نمک تصادفی نگه داشته می‌شود\\
+\end{tabularx}
+\end{captbl}
+
+\subsection{محدودیت‌ها}
+\begin{itemize}
+\item ذخیره‌سازی فقط در حافظه است؛ مخزن‌ها طوری طراحی شده‌اند که پایگاه داده جایگزین شود، ولی چنین پیاده‌سازی‌ای نوشته نشده است.
+\item برنامه کاربر هم‌زمان ندارد و هم‌زمانی (\lr{thread safety}) را پوشش نمی‌دهد.
+\item تاریخ‌ها میلادی‌اند و «امروز» از ساعت سیستم (یا \code{todo.today}) خوانده می‌شود.
+\end{itemize}
