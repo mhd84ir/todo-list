@@ -66,8 +66,16 @@
 
 % ---------- headings ----------
 \setcounter{secnumdepth}{3}
-\renewcommand{\thesubsection}{\lr{\thesection.\arabic{subsection}}}
-\renewcommand{\thesubsubsection}{\lr{\thesection.\arabic{subsection}.\arabic{subsubsection}}}
+% every number the class prints (sections, figures, tables, pages) uses Persian digits, like the text
+\makeatletter
+\def\pdigit#1{\ifcase#1 ۰\or ۱\or ۲\or ۳\or ۴\or ۵\or ۶\or ۷\or ۸\or ۹\fi}
+\def\pnum#1{\expandafter\@pnum\number#1\relax}
+\def\@pnum#1{\ifx#1\relax\else\pdigit{#1}\expandafter\@pnum\fi}
+\makeatother
+\renewcommand{\thesection}{\pnum{\value{section}}}
+\renewcommand{\thesubsection}{\lr{\pnum{\value{section}}.\pnum{\value{subsection}}}}
+\renewcommand{\thesubsubsection}{\lr{\pnum{\value{section}}.\pnum{\value{subsection}}.\pnum{\value{subsubsection}}}}
+\renewcommand{\thepage}{\pnum{\value{page}}}
 \titleformat{\section}[block]{\titlefont\bfseries\Large\color{cNavy}}{\thesection}{0.6em}{}[{\vspace{-3pt}\color{cNavy}\rule{\linewidth}{1pt}}]
 \titleformat{\subsection}[block]{\titlefont\bfseries\large\color{cNavy}}{\thesubsection}{0.5em}{}
 \titleformat{\subsubsection}[block]{\titlefont\bfseries\normalsize\color{cNavy!85!black}}{\thesubsubsection}{0.5em}{}
@@ -90,12 +98,14 @@
 
 % a figure never separates from its caption: \umlfig[scale]{file}{caption}, \umlland for a landscape page
 \newcounter{figc}
+\renewcommand{\thefigc}{\pnum{\value{figc}}}
 \newcommand{\figcap}[1]{\par\vspace{4pt}\refstepcounter{figc}{\titlefont\small\bfseries\color{cNavy}شکل~\thefigc\ \ndsh\ #1}\par}
 \newcommand{\umlfig}[3][1]{\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.8\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}}
 \newcommand{\umlland}[3][1]{\begin{landscape}\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.84\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}\end{landscape}}
 % a landscape page with a heading and a short text above the figure: \umllandt[scale]{file}{caption}{text}
 \newcommand{\umllandt}[4][1]{\begin{landscape}#4\par\begin{center}\vbox{\centering\adjustbox{scale=#1,max width=\linewidth,max height=0.6\textheight}{\input{diagrams/#2}}\figcap{#3}\label{fig:#2}}\end{center}\end{landscape}}
 \newcounter{tabn}
+\renewcommand{\thetabn}{\pnum{\value{tabn}}}
 \newcommand{\tabcap}[1]{\par\vspace{6pt}\refstepcounter{tabn}{\titlefont\small\bfseries\color{cNavy}جدول~\thetabn\ \ndsh\ #1}\par\nopagebreak\vspace{2pt}}
 % a table with its caption, kept on one page: \begin{captbl}{caption} ... \end{captbl}
 \newenvironment{captbl}[1]{\par\noindent\begin{minipage}{\linewidth}\tabcap{#1}}{\end{minipage}\par\vspace{4pt}}
