@@ -1,0 +1,34 @@
+% TikZ styles for Domain Story diagrams: actors (person or system), work objects, numbered activities and notes.
+% Colours (cNavy, cSRP, cOCP, cLSP, cGood, cMuted) come from the report preamble.
+\tikzset{
+  dsline/.style={line width=1.0pt,cNavy},
+  dsnode/.style={execute at begin node=\setRTL,inner sep=2pt,align=center,text width=2.9cm,font=\small,minimum width=2.9cm},
+  dsarrow/.style={-{Stealth[length=2.6mm,width=2.2mm]},thick,cNavy},
+  dsverb/.style={execute at begin node=\setRTL,fill=white,inner sep=1.4pt,font=\footnotesize,align=center},
+  dsnote/.style={execute at begin node=\setRTL,draw=cOCP,dash pattern=on 2.5pt off 2pt,fill=cAmber,rounded corners=2pt,inner sep=3pt,
+    text width=3.9cm,align=center,font=\footnotesize},
+  dsnotelink/.style={cOCP,dash pattern=on 1.5pt off 1.5pt,thick},
+}
+\newcommand{\dsnum}[1]{\tikz[baseline=(n.base)]\node[circle,draw=cNavy,fill=cNavy!10,inner sep=1pt,minimum size=4.2mm,font=\scriptsize\bfseries] (n) {#1};}
+
+% icons, about 0.8 cm high and centred in the box of the node
+\newcommand{\dsiconperson}{\tikz[baseline=0pt,dsline]{%
+  \draw[fill=cSRP!18] (0,0.62) circle (0.12);
+  \draw (0,0.50) -- (0,0.14);\draw (-0.2,0.40) -- (0.2,0.40);
+  \draw (0,0.14) -- (-0.14,-0.14);\draw (0,0.14) -- (0.14,-0.14);}}
+\newcommand{\dsiconsystem}{\tikz[baseline=0pt,dsline]{%
+  \draw[fill=cLSP!16,rounded corners=1pt] (-0.3,0.2) rectangle (0.3,0.62);
+  \draw (0,0.2) -- (0,0.06);\draw (-0.14,0.06) -- (0.14,0.06);}}
+\newcommand{\dsiconobject}{\tikz[baseline=0pt,dsline]{%
+  \draw[fill=cOCP!14] (-0.22,-0.06) -- (-0.22,0.66) -- (0.1,0.66) -- (0.22,0.54) -- (0.22,-0.06) -- cycle;
+  \draw (0.1,0.66) -- (0.1,0.54) -- (0.22,0.54);\draw (-0.12,0.4) -- (0.12,0.4);\draw (-0.12,0.24) -- (0.12,0.24);}}
+
+% \dsactor{key}{x}{y}{label}, \dssystem{key}{x}{y}{label}, \dsobject{key}{x}{y}{label}
+\newcommand{\dsactor}[4]{\node[dsnode] (#1) at (#2,#3) {\dsiconperson\\[1pt]\textbf{#4}};}
+\newcommand{\dssystem}[4]{\node[dsnode] (#1) at (#2,#3) {\dsiconsystem\\[1pt]\textbf{#4}};}
+\newcommand{\dsobject}[4]{\node[dsnode] (#1) at (#2,#3) {\dsiconobject\\[1pt]#4};}
+% \dsarrow[options]{from}{to}{number}{verb}{label position}  (an empty number gives a plain link word)
+\newcommand{\dsarrow}[6][]{%
+  \draw[dsarrow,#1] (#2) -- node[dsverb,midway,#6] {\if\relax\detokenize{#4}\relax\else\dsnum{#4}\,\fi #5} (#3);}
+% \dsnote{key}{x}{y}{text}{target}
+\newcommand{\dsnoteat}[5]{\node[dsnote] (#1) at (#2,#3) {#4};\draw[dsnotelink] (#1) -- (#5);}
