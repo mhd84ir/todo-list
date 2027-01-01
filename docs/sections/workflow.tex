@@ -1,0 +1,28 @@
+\section{گردش کار گیت}
+\subsection{شاخه‌ها و ادغام‌ها}
+\begin{itemize}
+\item \code{main}: نسخه‌های پایدار؛ در آغاز فقط \code{.gitignore} و یک \lr{README} کوتاه دارد و در پایان نسخه‌ی نهایی به آن ادغام شد.
+\item \code{develop}: شاخه‌ی یکپارچه‌سازی؛ از \code{main} ساخته شد و هر مرحله با یک \lr{pull request} به آن رفت.
+\item یک شاخه برای هر مرحله: \code{feature/domain-design}، \code{feature/initial-implementation}، \code{feature/behavior-baseline}، \code{feature/layered-refactoring}،
+  \code{feature/uml-diagrams} و \code{feature/report}.
+\item برچسب \code{v1-initial} روی آخرین کامیت پیاده‌سازی اولیه است و مبنای مقایسه‌ی رفتار.
+\end{itemize}
+در هر \lr{pull request} توضیح کار مرحله آمده است، و ادغام‌ها با کامیت ادغام (\lr{merge commit}) انجام شده تا تاریخچه‌ی هر شاخه در \code{git log --graph} دیده شود.
+
+\subsection{قالب پیام کامیت}
+پیام هر کامیت به قالب \code{<type>: <short summary>} است: انگلیسی، به وجه امری، حداکثر ۷۲ نویسه، با نوعی از این فهرست:
+\begin{captbl}{نوع کامیت‌ها}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{2.2cm} X@{}}
+\rowcolor{cNavy!10}\textbf{نوع} & \textbf{کاربرد در این پروژه}\\
+\code{init} & کامیت نخست مخزن: \code{.gitignore} و \lr{README}\\
+\code{feat} & قابلیت یا کلاس تازه (کلاس‌های مدل، سرویس، کنسول، رابط‌ها و مخزن‌ها)\\
+\code{fix} & رفع اشکال (در این پروژه نیازی نشد)\\
+\code{style} & تغییر ظاهری بدون تغییر رفتار (در این پروژه نیازی نشد)\\
+\code{refactor} & بازسازی ساختار بی‌تغییر رفتار؛ بازطراحی لایه‌ای\\
+\code{docs} & مستندات: داستان‌ها، نمودارها، گزارش و \lr{README}\\
+\code{test} & آزمون‌ها، سناریوها و ابزار مقایسه\\
+\code{chore} & تنظیم پروژه، پیکربندی ساخت و کامیت‌های ادغام\\
+\end{tabularx}
+\end{captbl}
+هر کامیت یک کار کوچک و مستقل است (برای نمونه یک گروه داستان، یک لایه یا یک دسته آزمون) تا تاریخچه مرحله‌به‌مرحله خوانده شود.

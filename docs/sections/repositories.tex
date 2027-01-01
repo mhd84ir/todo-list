@@ -1,0 +1,35 @@
+\subsection{قرارداد مخزن‌ها}
+هر رابط مخزن در \lr{Javadoc} خودش پیش‌شرط، پس‌شرط و خطاها را می‌نویسد؛ هر پیاده‌سازی باید همین قرارداد را نگه دارد. جدول زیر قرارداد را خلاصه می‌کند.
+
+\begin{captbl}{قرارداد رابط‌های مخزن}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{3.6cm} >{\raggedleft\arraybackslash}p{4.1cm} >{\raggedleft\arraybackslash}p{4.0cm} X@{}}
+\rowcolor{cNavy!10}\textbf{متد} & \textbf{نتیجه‌ی عادی} & \textbf{در نبود داده} & \textbf{\lr{DataAccessException}}\\
+\rowcolor{cNavy!4}\multicolumn{4}{@{}r}{\code{UserRepository}}\\
+\code{findByUsername} & \code{Optional<User>} & \code{Optional} خالی & فقط وقتی خواندن ممکن نیست\\
+\code{add} & \dsh & پیش‌شرط: نام تکراری نیست & نوشتن ممکن نیست؛ چیزی ذخیره نشده است\\
+\rowcolor{cNavy!4}\multicolumn{4}{@{}r}{\code{TaskListRepository}}\\
+\code{findById} & \code{Optional<TaskList>} & \code{Optional} خالی & فقط وقتی خواندن ممکن نیست\\
+\code{findByOwner} & فهرست بر حسب شناسه (نسخه‌ی مستقل) & فهرست خالی، نه \code{null} & فقط وقتی خواندن ممکن نیست\\
+\code{findByOwnerAndName} & \code{Optional<TaskList>} & \code{Optional} خالی & فقط وقتی خواندن ممکن نیست\\
+\rowcolor{cNavy!4}\multicolumn{4}{@{}r}{\code{TaskRepository}}\\
+\code{findById} & \code{Optional<Task>} & \code{Optional} خالی & فقط وقتی خواندن ممکن نیست\\
+\code{findByList}، \code{findByOwner} & کارها بر حسب شناسه (نسخه‌ی مستقل) & فهرست خالی، نه \code{null} & فقط وقتی خواندن ممکن نیست\\
+\rowcolor{cNavy!4}\multicolumn{4}{@{}r}{هر سه مخزن (فهرست و کار در \code{nextId}، \code{add}، \code{remove})}\\
+\code{nextId} & شناسه‌ی مثبت، بزرگ‌تر از همه‌ی شناسه‌های قبلی & \dsh & وقتی ذخیره‌سازی در دسترس نیست\\
+\code{add}، \code{remove} & \dsh & \code{remove} چیزِ ذخیره‌نشده بی‌اثر است و خطا نیست & نوشتن ممکن نیست؛ داده تغییر نکرده است\\
+\end{tabularx}
+\end{captbl}
+
+نکته‌ی اصلی قرارداد این است که «نبودن» یک جواب عادی است و خطا نیست. پس سرویس می‌تواند با خیال راحت \code{Optional} خالی را به «مورد یافت نشد» یا «کاربر ندارد» ترجمه کند،
+و هر \code{DataAccessException} را که دید بداند ذخیره‌سازی واقعاً خراب بوده است.
+
+\subsubsection{آزمون‌های قرارداد}
+برای هر مخزن یک کلاس انتزاعی آزمون قرارداد (\code{UserRepositoryContract}، \code{TaskListRepositoryContract}، \code{TaskRepositoryContract}) نوشته شده که همه‌ی جمله‌های بالا را
+می‌سنجد (شناسه‌ها از ۱ شروع می‌شوند و فقط بزرگ می‌شوند؛ شناسه‌ی حذف‌شده دوباره به کار نمی‌رود؛ نبودن جواب خالی است و خطا نیست؛ نتیجه‌ی جست‌وجو نسخه‌ی مستقل است؛ حذف
+چیزِ ذخیره‌نشده بی‌اثر است). هر پیاده‌سازی فقط یک زیرکلاس کوچک دارد که نمونه‌ی خالی می‌سازد:
+\begin{LTR}
+\lstinputlisting[style=jv,firstline=6,lastline=11]{../src/test/java/todo/repository/memory/InMemoryTaskRepositoryTest.java}
+\end{LTR}
+
+پیاده‌سازی تازه (مثلاً پایگاه داده) با نوشتن همین زیرکلاس کوچک از همان آزمون‌ها عبور داده می‌شود؛ اگر نگذرد، قرارداد را نگه نداشته و نباید جای مخزن فعلی بنشیند.

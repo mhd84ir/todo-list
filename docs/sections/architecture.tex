@@ -1,0 +1,49 @@
+\section{بازطراحی: معماری لایه‌ای}
+در بازطراحی برنامه به چهار لایه تقسیم شد. هر لایه فقط لایه‌ی پایین‌تر را می‌شناسد و آن هم از طریق رابط، نه کلاس مشخص:
+
+\begin{captbl}{لایه‌ها و وابستگی‌ها}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{2.0cm} >{\centering\arraybackslash}p{4.1cm} >{\raggedleft\arraybackslash}p{4.0cm} X@{}}
+\rowcolor{cNavy!10}\textbf{لایه} & \textbf{بسته‌ها} & \textbf{فقط می‌شناسد} & \textbf{مسئولیت}\\
+کنسول & \code{todo.cli} & رابط‌های سرویس & خواندن ورودی، چاپ پیام، تبدیل متن به نوع (عدد، اولویت، تاریخ)، فراخوانی سرویس\\
+سرویس & \code{todo.service}، \code{todo.service.impl} & رابط‌های مخزن و مدل & قواعد داستان‌ها: اعتبارسنجی، مالکیت، یکتایی، مهلت، شمارش\\
+مخزن & \code{todo.repository}، \code{.memory} & مدل & ذخیره و جست‌وجوی کاربر، فهرست و کار\\
+مدل & \code{todo.model} & هیچ‌چیز & موجودیت‌ها و اشیای مقداری و قواعد خود آن‌ها\\
+\end{tabularx}
+\end{captbl}
+\code{todo.Main} خارج از این چهار لایه و تنها جایی است که کلاس‌های مشخص را می‌شناسد (ریشه‌ی ترکیب). نمودار مؤلفه‌ها در شکل~\ref{fig:component} آمده است.
+
+\subsection{مسئولیت هر لایه در هر داستان}
+جدول زیر برای هر داستان می‌گوید کنسول، سرویس و مخزن چه کاری انجام می‌دهند. نام متدها از کد نهایی گرفته شده است؛ در ستون مخزن، \code{users}، \code{lists} و \code{tasks} همان فیلدهای سرویس‌اند و به‌ترتیب \code{UserRepository}، \code{TaskListRepository} و \code{TaskRepository} را نشان می‌دهند.
+\tabcap{مسئولیت لایه‌ها در هر داستان}
+\begingroup\footnotesize
+\begin{longtable}{@{}>{\centering\arraybackslash}p{0.65cm} >{\raggedleft\arraybackslash}p{4.3cm} >{\raggedleft\arraybackslash}p{5.6cm} >{\raggedleft\arraybackslash}p{5.2cm}@{}}
+\rowcolor{cNavy!10}\textbf{\lr{\#}} & \textbf{کنسول (\code{cli})} & \textbf{سرویس (\code{service})} & \textbf{مخزن (\code{repository})}\\\endfirsthead
+\rowcolor{cNavy!10}\textbf{\lr{\#}} & \textbf{کنسول (\code{cli})} & \textbf{سرویس (\code{service})} & \textbf{مخزن (\code{repository})}\\\endhead
+۱ & \code{AccountCommands.register}: پرسیدن نام و رمز، چاپ نتیجه & \code{AccountService.register}: حذف فاصله‌های دو سر نام، طول رمز، یکتایی، ساختن هش & \code{users.findByUsername} برای یکتایی و \code{users.add}\\
+۲ & \code{AccountCommands.login}: پرسیدن نام و رمز، چاپ پیام خطا & \code{AccountService.login}: تطبیق نام و هش رمز، شروع \code{Session}؛ در خطا مهمان می‌ماند & \code{users.findByUsername}\\
+۳ & \code{AccountCommands.logout}: چاپ پیام «از حساب خارج شدید»؛ منوی مهمان را \code{ConsoleApp} از روی \code{currentUser} انتخاب می‌کند & \code{AccountService.logout}: پایان \code{Session} & \dsh\\
+۴ & \code{ListCommands.createList} & \code{TaskListService.createList}: ورود، نام ۱ تا ۴۰ نویسه، یکتایی برای کاربر & \code{lists.findByOwnerAndName}، \code{lists.nextId}، \code{lists.add}\\
+۵ & \code{ListCommands.viewLists}: چاپ فهرست‌ها یا پیام «هنوز فهرستی ندارید» & \code{TaskListService.viewLists}: شمردن کارهای انجام‌نشده برای هر فهرست (\code{ListSummary}) & \code{lists.findByOwner}، \code{tasks.findByList}\\
+۶ & \code{ListCommands.deleteList}: پرسیدن شناسه؛ دلیل رد را \code{Menu} چاپ می‌کند & \code{TaskListService.deleteList}: مالکیت، رد حذف اگر حتی یک کار (انجام‌شده هم) دارد & \code{lists.findById}، \code{tasks.findByList}، \code{lists.remove}\\
+۷ & \code{TaskCommands.addTask}: خواندن اولویت و مهلت & \code{TaskService.addTask}: مالکیت فهرست، عنوان ۱ تا ۸۰، مهلت نه پیش از امروز، وضعیت اولیه & \code{lists.findById}، \code{tasks.nextId}، \code{tasks.add}\\
+۸ & \code{TaskCommands.viewTasks}: چاپ «بدون مهلت» برای مهلت خالی & \code{TaskService.tasksOf}: مالکیت فهرست & \code{lists.findById}، \code{tasks.findByList}\\
+۹ & \code{TaskCommands.editTask}: خواندن مقدارهای تازه؛ مهلت خالی یعنی حذف & \code{TaskService.editTask}: مالکیت، رد کار انجام‌شده، قواعد داستان ۷، تغییر فقط پس از درستی همه‌ی مقدارها & \code{tasks.findById}\\
+۱۰ & \code{TaskCommands.changeStatus}: تبدیل ۱/۲ به وضعیت، چاپ تعداد باقی‌مانده & \code{TaskService.changeStatus}: مالکیت، رد وضعیت فعلی، شمارش باقی‌مانده (\code{StatusChange}) & \code{tasks.findById}، \code{tasks.findByList}\\
+۱۱ & \code{TaskCommands.deleteTask}: پرسش تأیید؛ در «نه» فقط پیام & \code{TaskService.findTask} (نمایش عنوان) و \code{deleteTask}: مالکیت & \code{tasks.findById}، \code{tasks.remove}\\
+۱۲ & \code{TaskCommands.overdueTasks}: چاپ نام فهرست کنار هر کار & \code{TaskService.overdueTasks}: انجام‌نشده با مهلت پیش از امروز، مرتب‌سازی بر حسب مهلت و سپس شناسه & \code{tasks.findByOwner}\\
+\end{longtable}
+\endgroup
+
+پیام هر رد شدن را سرویس در استثنای خود می‌گذارد و \code{Menu} آن را چاپ می‌کند؛ پس دستورها متن قواعد را تکرار نمی‌کنند و قاعده فقط یک‌جا (در سرویس) نوشته شده است.
+
+\subsection{نمونه‌ای از جریان درخواست}
+در داستان ۷ کنسول (\code{TaskCommands}) چهار ورودی را از \code{ConsoleIO} می‌گیرد و \code{TaskService.addTask} را صدا می‌زند. پیاده‌سازی آن (\code{DefaultTaskService})
+از \code{Session} کاربر جاری را می‌گیرد، با کمک \code{OwnedItems} فهرست را از مخزن می‌آورد و مالکیتش را می‌سنجد (در نبود یا مالکیت دیگری \code{NotFoundException}
+با پیام «مورد یافت نشد»)، عنوان و مهلت را می‌سنجد، از مخزن شناسه می‌گیرد و کار تازه را \code{add} می‌کند. شکل~\ref{fig:sequence} همین جریان را نشان می‌دهد.
+
+\subsection{جدا کردن «خالی» از «خطای دسترسی به داده»}
+مخزن‌ها در نبود داده \emph{خطا نمی‌دهند}: جست‌وجوی تکی \code{Optional} خالی و جست‌وجوی چندتایی فهرست خالی برمی‌گرداند. خطای \code{DataAccessException} فقط وقتی است که ذخیره‌سازی
+خودش کار نکند. سرویس‌ها این خطا را با کلاس کمکی \code{StorageFailureTranslator} (یک \lr{java.lang.reflect.Proxy} دور هر سرویس) به \code{StorageUnavailableException} تبدیل
+می‌کنند و کنسول برای آن پیام جدایی چاپ می‌کند («خطای دسترسی به داده‌ها؛ عملیات انجام نشد»). در نتیجه کاربر هرگز «چیزی پیدا نشد» را به‌جای «ذخیره‌سازی در دسترس نیست» نمی‌بیند. این رفتار را
+\code{StorageFailureTest} با تزریق خطا به مخزن‌ها آزمایش می‌کند و بررسی می‌کند که در هنگام خطا داده‌ها تغییر نکرده باشند.
