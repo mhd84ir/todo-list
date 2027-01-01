@@ -6,15 +6,15 @@
 \dsobject{task}{13.50}{-2.70}{کار}
 \dsobject{conf}{4.50}{-2.70}{پرسش تأیید}
 \dsobject{ans}{4.50}{-5.40}{پاسخ تأیید}
-\dsobject{msg}{9.00}{-5.40}{پیام حذف کار}
+\dsobject{msg}{4.50}{-8.10}{پیام حذف کار}
 \dsarrow{u}{req}{۱}{وارد می‌کند}{above}
 \dsarrow{req}{sys}{}{به}{above}
 \dsarrow{sys}{conf}{۲}{می‌پرسد}{above}
 \dsarrow{conf}{u}{}{از}{above}
-\dsarrow{u}{ans}{۳}{تأیید می‌کند}{left}
+\dsarrow{u}{ans}{۳}{تأیید می‌کند}{above}
 \dsarrow{ans}{sys}{}{به}{right}
 \dsarrow{sys}{task}{۴}{حذف می‌کند}{above}
 \dsarrow{sys}{msg}{۵}{اعلام می‌کند}{right}
-\dsarrow{msg}{u}{}{به}{above}
+\dsarrow{msg}{u}{}{به}{left}
 \dsnoteat{n0}{13.50}{-5.40}{حذف برای کار انجام‌شده و انجام‌نشده مجاز است}{task}
 \end{tikzpicture}
